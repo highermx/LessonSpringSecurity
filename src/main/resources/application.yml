@@ -1,0 +1,84 @@
+spring:
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://localhost:5432/library_db?currentSchema=users&prepareThreshold=0
+    username: postgres
+    password: s3cr3t_P@ss
+    hikari:
+      pool-name: LibraryHikariPool
+      connection-timeout: 30000     # Таймаут соединения (мс)
+      maximum-pool-size: 10         # Максимальный размер пула
+      idle-timeout: 600000          # Время бездействия (мс)
+
+  jpa:
+    show-sql: true                  # Показывать SQL в логах
+    hibernate:
+      ddl-auto: validate            # Стратегия DDL: validate|update|create
+    properties:
+      hibernate:
+        format_sql: true            # Форматировать SQL
+        jdbc:
+          lob:
+            non_contextual_creation: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  cache:
+    type: caffeine                  # Тип кэширования
+    caffeine.spec: maximumSize=500, expireAfterWrite=10m
+
+# ================================================
+# КАСТОМНЫЕ НАСТРОЙКИ ПРИЛОЖЕНИЯ
+# ================================================
+app:
+  pagination:
+    default-page-size: 20           # Элементов на странице
+    max-page-size: 100              # Максимальный размер страницы
+  security:
+    jwt:
+      secret: jwtSuperSecretKey123! # Ключ для JWT
+      expiration: 86400000          # 24 часа (мс)
+  validation:
+    email-regex: ^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$ # Регулярка для email
+
+# ================================================
+# НАСТРОЙКИ ЛОГИРОВАНИЯ
+# ================================================
+logging:
+  level:
+    root: INFO
+    org.hibernate.SQL: DEBUG        # Логировать SQL-запросы
+    org.hibernate.type: TRACE       # Логировать параметры запросов
+    com.iprody.app: DEBUG           Уровень для пакета приложения
+  file:
+    name: logs/application.log      # Путь к файлу логов
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# ================================================
+# НАСТРОЙКИ ВЕБ-СЕРВЕРА
+# ================================================
+server:
+  port: 8080
+  servlet:
+    context-path: /api/v1          # Базовый путь API
+    session:
+      timeout: 30m                 # Таймаут сессии
+  error:
+    include-stacktrace: never      # Не показывать стектрейсы
+    include-message: always        # Показывать сообщения об ошибках
+
+# ================================================
+# ПРОФИЛЬ ДЛЯ РАЗРАБОТКИ (активируется через -Dspring.profiles.active=dev)
+# ================================================
+---
+spring:
+  config.activate.on-profile: dev
+  datasource:
+    url: jdbc:h2:mem:testdb        # In-memory H2 для тестов
+    username: sa
+    password: ""
+  h2:
+    console.enabled: true          # Активировать H2 Console
+    path: /h2-console              # Путь к консоли
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
